@@ -7,8 +7,8 @@ Basecamp is a modern, premium AI chatbot built on **Next.js** using the **Cencor
 ## Key Features
 
 1. **Dual-Tier AI Capabilities**:
-   - **Standard Tier (Free)**: Fast, efficient models (Llama).
-   - **Pro Tier**: Premium models (GPT-4o, Claude Sonnet, Grok).
+   - **Standard Tier (Free)**: Maximo Atlas 1.5.
+   - **Pro Tier**: Premium models (GPT-4o, Claude Sonnet 4.5, Grok 4), one picked per message.
 2. **Rich UI & Aesthetics**:
    - Fully formatted Markdown rendering for AI responses.
    - Premium icons powered by **Hugeicons**.

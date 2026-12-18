@@ -2,7 +2,7 @@ export const cencoriConfig = {
     tiers: {
         standard: {
             label: 'Standard',
-            models: ['groq/compound'],
+            models: ['maximo-atlas-1.5'],
             tools: false,
         },
         pro: {
