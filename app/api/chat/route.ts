@@ -18,6 +18,20 @@ function messageText(message: UIMessage | undefined): string {
         .join(' ');
 }
 
+// Cencori needs to know which customer each request is for (the project
+// charges its customers). Use the wallet address when one is connected;
+// otherwise give each browser its own random ID in a cookie.
+const USER_COOKIE = 'cencori_uid';
+
+function currentUser(req: Request, walletAddress?: string): { id: string; setCookie: boolean } {
+    if (walletAddress && /^0x[0-9a-fA-F]{40}$/.test(walletAddress)) {
+        return { id: walletAddress.toLowerCase(), setCookie: false };
+    }
+    const match = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cencori_uid=([A-Za-z0-9-]{8,64})/);
+    if (match) return { id: match[1], setCookie: false };
+    return { id: crypto.randomUUID(), setCookie: true };
+}
+
 export async function POST(req: Request) {
     let messages: UIMessage[];
     try {
@@ -61,9 +75,10 @@ export async function POST(req: Request) {
     }
 
     const selectedModel = pickModel(tier);
+    const user = currentUser(req, metadata.walletAddress);
 
     const model = wrapLanguageModel({
-        model: cencori(selectedModel),
+        model: cencori(selectedModel, { userId: user.id }),
         middleware: cencoriToolResultMiddleware,
     });
 
@@ -96,6 +111,9 @@ export async function POST(req: Request) {
     });
 
     return result.toUIMessageStreamResponse({
+        headers: user.setCookie
+            ? { 'Set-Cookie': `${USER_COOKIE}=${user.id}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000` }
+            : undefined,
         // Surface the real error message to the client instead of "An error occurred."
         onError(error) {
             console.error('[chat] stream response error:', error);
